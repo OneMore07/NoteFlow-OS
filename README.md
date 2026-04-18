@@ -116,7 +116,7 @@ In this model:
 ### 4.1 Use It As A New Obsidian Vault
 
 ```bash
-git clone git@github.com:OneMore07/noteflow-os.git noteflow-os
+git clone git@github.com:OneMore07/NoteFlow-OS.git NoteFlow-OS
 ```
 
 Then open the directory directly in Obsidian.

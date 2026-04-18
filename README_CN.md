@@ -116,7 +116,7 @@ NoteFlow OS 要解决的，不是再提供一套更复杂的笔记方法，而�
 ### 4.1 作为新的 Obsidian Vault 使用
 
 ```bash
-git clone git@github.com:OneMore07/noteflow-os.git noteflow-os
+git clone git@github.com:OneMore07/NoteFlow-OS.git NoteFlow-OS
 ```
 
 然后直接用 Obsidian 打开这个目录。

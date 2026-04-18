@@ -2,7 +2,7 @@
 type: system
 created: 2026-04-18
 updated: 2026-04-18
-tags: [schema, 规则, noteflow-os]
+tags: [schema, 规则, NoteFlow-OS]
 ---
 # NoteFlow OS Schema
 
