@@ -1,200 +1,181 @@
-# NoteFlow OS
+# NoteFlowOS
 
-一个让 AI 帮你整理资料、推进项目、沉淀知识的 Obsidian 知识系统。
-
-它不是单纯的模板仓库，也不是一组分散工具，而是一套可以长期运行、持续扩展的工作环境。
+> 基于 Obsidian 的 AI 驱动知识管理系统。
+> 单向知识流动 + 周复盘节奏 + AI 路由，让你专注于思考本身。
 
 [English README](./README.md)
 
-## 1 这套系统解决什么问题
+---
 
-很多人已经不是“没有知识库”，而是知识库里装了太多东西，却越来越难用。
+## 知识如何流动
 
-常见的问题不是记不下来，而是：
-
-- 资料、项目、想法和整理后的知识分散在不同地方
-- AI 能帮你做很多事，但结果常常停留在对话里，后面很难接着用
-- 内容越积越多之后，系统开始依赖个人记忆，而不是依赖清楚的结构
-
-NoteFlow OS 要解决的，不是再提供一套更复杂的笔记方法，而是把这几件事放回同一个系统里：
-
-- 先把输入接住
-- 再把资料整理成正在推进的工作
-- 最后把真正稳定的结论沉淀成可复用知识
-
-这样你每天打开仓库时，不只是看到一堆文件，而是能直接知道：
-
-- 现在手头在推进什么
-- 新输入应该先放哪里
-- 哪些内容已经值得长期保留
-
-## 2 仓库里有什么
-
-```text
-.
-├── 00_Inbox
-├── 10_Journal
-│   ├── 00_YEAR
-│   └── 01_WEEK
-├── 20_Projects
-├── 30_Wiki
-│   ├── Articles
-│   └── Concepts
-├── 40_Sources
-│   └── Feeds
-├── 99_System
-│   ├── skills
-│   └── 模板
-└── skills
+```
+ ┌─────────────┐
+ │  00_Inbox   │  ← 所有内容的入口（剪藏、想法、速记）
+ └──────┬──────┘
+        │  /compile
+        ▼
+ ┌─────────────────────────────────────┐
+ │          40_Sources                 │  ← 原始素材，只增不改
+ │   Feeds/  │  <主题>/  │  research/  │
+ └──────┬────┴───────────┴─────────────┘
+        │  /compile
+        ▼
+ ┌──────────────┐     ┌──────────────┐
+ │ 20_Projects  │     │   30_Wiki    │  ← 提炼后的知识
+ │  分析报告    │     │  Articles/   │
+ │  PRD 文档    │     │  Concepts/   │
+ └──────────────┘     └──────────────┘
 ```
 
-每个目录都有明确职责：
+**捕获 → 编译 → 提炼 → 复盘。** AI 负责路由、链接、索引维护，你专注于思考本身。
 
-- `00_Inbox`：先收集，还没决定归属的输入，也是网页剪藏和临时线索的统一入口
-- `10_Journal`：用时间推进系统，管理每周计划、更新、归档和年度索引
-- `20_Projects`：围绕具体目标推进的工作内容
-- `30_Wiki`：已经沉淀为可复用知识的内容
-- `40_Sources`：外部原始资料，以及按来源整理好的信息输入
-- `99_System`：规则、模板、说明与 skills 清单
-- `skills`：这套系统对外公开的核心 skills
+---
 
-目录规则见 `99_System/NoteFlow-OS-Schema.md`。
+## 目录结构
 
-## 3 知识怎么流动
-
-### 3.1 知识流动骨架
-
-```text
-入口路径
-00_Inbox
-  -> 40_Sources
-  -> 20_Projects
-  -> 30_Wiki
-
-直接资料路径
-40_Sources
-  -> 20_Projects
-  -> 30_Wiki
-
-时间推进层
-10_Journal
-  -> 维护周文件、周归档、年度索引
+```
+00_Inbox/           捕获区（剪藏、速记、Idea）
+10_Journal/
+  ├── 00_YEAR/      年度回顾
+  └── 01_WEEK/      周计划 + 周报（成对出现）
+20_Projects/        进行中的交付物（分析报告、PRD、汇报）
+30_Wiki/
+  ├── Articles/     深度专题（AI 从 Sources 编译而来）
+  └── Concepts/     原子概念卡片
+40_Sources/
+  └── Feeds/        原始资讯 / Newsletter（只增不改）
+99_System/
+  ├── 模板/          笔记模板
+  └── skills/        Skill 清单与系统说明
+skills/              Skill 定义文件
 ```
 
-- `00_Inbox`：统一入口，先接住网页剪藏、临时想法和还没决定归属的输入。Obsidian 官方 Web Clipper 适合直接落到这里
-- `40_Sources`：资料层，放外部原始材料、新闻整理结果和其他资料输入
-- `20_Projects`：工作层，放围绕具体目标推进的分析、方案、决策和交付物
-- `30_Wiki`：知识层，放已经稳定下来、可以跨项目复用的文章、概念和方法
-- `10_Journal`：时间层，不替代上面四层，而是按周推动它们持续更新
+---
 
-### 3.2 `10_Journal` 的设计理念
+## Skills
 
-`10_Journal` 的核心作用不是写日记，而是用“按周推进”的方式把系统带起来。
+每个 Skill 对应 `skills/<name>/SKILL.md`，在 AI 助手中直接输入名称调用。
 
-`hello-day` 是一个每天都可以使用的主入口。每天进入系统时，你都可以用它来推进手头的事。
+| Skill | 使用时机 | 功能 |
+|---|---|---|
+| `/hello-day` | 每天早上 | 新建周计划、延续未完成任务、检查 Inbox 积压 |
+| `/compile` | 随时 | 将 `processed` 状态的 inbox 路由到 Sources / Projects / Wiki |
+| `/distill` | 对话结束后 | 从对话中提取持久笔记（洞察 / 文章 / 概念） |
+| `/reindex` | 每周 | 重建 Projects、Wiki、Sources 的索引文件 |
+| `/lint` | 每周 | 健康检查：缺失 frontmatter、死链、孤立笔记 |
+| `/ai-curation` | 每天 / 每周 | 抓取 AI 资讯 + 产品动态 → Sources 结构化摘要 |
+| `/research` | 按需 | 多轮深度研究 → 结构化研究笔记 |
+| `/import` | 按需 | PDF/Word/HTML 转 Markdown 导入 Sources |
+| `/obsidian-markdown` | 按需 | 处理 Obsidian 特有 Markdown 语法 |
+| `/obsidian-bases` | 按需 | 处理 `.base` 数据库文件 |
+| `/json-canvas` | 按需 | 处理 `.canvas` 可视化布局文件 |
 
-它之所以最终会把更新落到当前周文件里，不是因为它只是一个 by-week 工具，而是因为周文件是这套系统里最适合承接连续工作的地方。
+---
 
-每天使用 `hello-day` 时，它通常会顺手做几件事：
+## 模板
 
-- 承接上周未完成项
-- 扫描活跃项目
-- 更新本周重点和进展
-- 顺手整理 `00_Inbox`、`40_Sources`、`30_Wiki` 中本周相关的内容
-- 在周结束后完成归档，并维护年度索引
+位于 `99_System/模板/`：
 
-之所以按周而不是按天组织，是因为很多任务会连续推进一周。周文件更适合承接未完成项、汇总项目变化和记录阶段进展，而日常记录仍然可以写在周文件里，不需要把主流程拆成大量日文件。
+| 模板文件 | 类型 | 用途 |
+|---|---|---|
+| `Inbox_Template.md` | inbox | 快速捕获 |
+| `Project_Template.md` | project | 新项目 |
+| `Insight_Template.md` | insight | 关键洞察 |
+| `Wiki_Template.md` | concept | 原子概念 |
+| `Content_Template.md` | article | 深度专题 |
+| `Weekly_Todo.md` | weekly-todo | 周计划 |
+| `Weekly_Report.md` | weekly-report | 周总结 |
+| `Yearly_Report.md` | yearly-report | 年度回顾 |
 
-在这套规则里：
+---
 
-- 当前周文件放在 `10_Journal/` 根目录
-- 已结束的周文件归档到 `10_Journal/01_WEEK/`
-- 年度索引放在 `10_Journal/00_YEAR/`
+## Inbox 状态流转
 
-## 4 安装 / 获取方式
+```
+unprocessed  ──（你来标记）──▶  processed  ──（/compile）──▶  migrated
+     │                                                              │
+  AI 跳过                                                   原文件保留，
+                                                            status 更新
+```
 
-### 4.1 作为新的 Obsidian Vault 使用
+AI 只处理 `status: processed` 的笔记。处理完成后将 status 改为 `migrated`，**不删除**原文件。
+
+---
+
+## Frontmatter 规范
+
+每个笔记必须包含 `type` 和 `created`，`---` 后不留空行。
+
+```yaml
+---
+type: concept
+created: 2025-05-28
+tags: []
+---
+```
+
+完整类型枚举和字段规则见 `99_System/NoteFlow-OS-Schema.md`。
+
+---
+
+## AI 工具兼容性
+
+仓库根目录的 `AGENTS.md` 可被各大 AI 工具读取：
+
+| 工具 | 读取方式 |
+|---|---|
+| **Claude Code** | 会话启动时自动读取 |
+| **GitHub Copilot** | 作为工作区上下文自动读取 |
+| **OpenAI Codex** | 原生支持 AGENTS.md |
+| **Cursor** | 作为项目规则自动读取 |
+| **通义千问** | 将 AGENTS.md 内容粘贴至系统提示词 |
+| **Kimi** | 将 AGENTS.md 内容粘贴至系统提示词 |
+| **MiniMax** | 将 AGENTS.md 内容粘贴至系统提示词 |
+
+---
+
+## 快速开始
 
 ```bash
-git clone git@github.com:OneMore07/NoteFlow-OS.git NoteFlow-OS
+# 1. 克隆到你的 Obsidian vault 目录
+git clone https://github.com/OneMore07/NoteFlowOS.git
+
+# 2. 用 Obsidian 打开该文件夹作为 Vault
+
+# 3. 在 Obsidian 设置中将 99_System/模板/ 设为模板文件夹
+
+# 4. 在 AI 助手中输入 /hello-day 开始第一天
 ```
 
-然后直接用 Obsidian 打开这个目录。
+---
 
-### 4.2 复制骨架到现有 Vault
+## 设计理念
 
-把以下目录复制到你的现有仓库：
+NoteFlowOS 借鉴了三套经过验证的知识管理方法：
 
-- `00_Inbox`
-- `10_Journal`
-- `20_Projects`
-- `30_Wiki`
-- `40_Sources`
-- `99_System`
-- `skills`
+**1. 单向流动（来自 Zettelkasten）**
+知识应该单向流动：原始输入 → 处理后的素材 → 精炼输出。混合这几层会造成混乱。NoteFlowOS 通过目录结构强制隔离。
 
-如果你已经有自己的 Vault，这通常是最容易开始的方式。
+**2. 项目与资源分离（来自 PARA 方法）**
+进行中的工作放 Projects，参考资料放 Sources，Wiki 是你的永久知识库——由 AI 从 Sources 持续编译，而非手动整理。
 
-## 5 第一次使用
+**3. 无摩擦捕获（来自 Building a Second Brain）**
+Inbox 故意设计得很宽泛：先捕获，后处理。周复盘节奏（hello-day + 周报）强制定期整理，但不会让人感到负担。
 
-第一次使用时，先看规则，再开始操作。
+AI 层增加了第四个理念：**路由即习惯**。捕获时不需要决定东西放哪里，只需将笔记标记为 `processed`，让 `/compile` 按 Schema 规则自动路由。捕获与整理彻底解耦。
 
-推荐顺序：
+---
 
-1. 打开 `99_System/NoteFlow-OS-Schema.md`
-2. 先理解目录职责、知识流向和 `10_Journal` 的周规则
-3. 再打开 `10_Journal/`
-4. 使用 `hello-day` 创建或更新当前周文件
-5. 在 `00_Inbox/` 放入一条真实输入
-6. 用 `compile` 或 `distill` 处理第一条内容
+## 致谢
 
-如果你习惯网页剪藏，建议第一条真实输入就直接用 Obsidian 官方 Web Clipper 放进 `00_Inbox/`。
+- **Tiago Forte** — [PARA 方法](https://fortelabs.com/blog/para/) 与 [Building a Second Brain](https://buildingasecondbrain.com/)
+- **Niklas Luhmann** — Zettelkasten，最早的卡片链接笔记系统
+- **Obsidian** — 让这一切成为可能的 Vault 工具
+- **Microsoft markitdown** — 为 `/import` Skill 提供 PDF/Word 转换能力
 
-`hello-day` 是整个系统的日入口。你每天进入系统时，都可以用它来推进事情。它会把这些日常推进沉淀到当前周文件里，这样一周内的连续工作就能放在同一个地方被持续维护。
+---
 
-如果要更直接地理解 `hello-day`，可以把它看成一句“开始今天的工作”。
+## License
 
-- 什么时候用：每天打开系统时先用一次
-- 用来做什么：看现在该推进什么、把新变化写进去、顺手整理系统
-- 为什么会写到周文件：因为一周内连续发生的推进，放在同一个地方最容易维护和回顾
-
-## 6 核心 skills
-
-这套系统当前保留 9 个高频核心 skills，每个都对应一个明确问题：
-
-- `hello-day`：当你每天进入系统时，用它推进事情、检查项目、更新摘要，并把这些变化沉淀到当前周文件和年度索引里
-- `compile`：当你手里有资料、输入或项目材料时，用它把内容整理成项目笔记和知识条目
-- `distill`：当你完成一轮对话、分析或讨论时，用它把有价值的结论沉淀进系统
-- `reindex`：当目录有明显变化时，用它重建索引页
-- `lint`：当你想检查系统是否健康、是否有缺项、死链或长期未处理内容时，用它做巡检
-- `ai-curation`：当你需要整理外部 AI 信息来源时，用它做信息汇总、去重和分类
-- `obsidian-markdown`：处理 Obsidian Markdown
-- `obsidian-bases`：处理 `.base` 视图文件
-- `json-canvas`：处理 `.canvas` 文件
-
-skills 清单见 `99_System/skills/Skills清单.md`。
-
-## 7 Office 文件如何进入系统
-
-这套系统不单独维护导入 skill。
-对于 Office 和 PDF 文件，推荐先用通用工具转成 Markdown，再接入这套系统。
-
-```bash
-markitdown "file.pptx" -o "file.md"
-markitdown "file.xlsx" -o "file.md"
-markitdown "file.docx" -o "file.md"
-markitdown "file.pdf" -o "file.md"
-```
-
-转换完成后：
-
-- 原始材料或转换结果放到 `40_Sources`
-- 用 `compile` 把其中有价值的内容整理进 `20_Projects` 或 `30_Wiki`
-
-## 8 设计原则
-
-- 目录结构要小而清楚
-- 同一类内容要放在同一层，不要混放
-- 优先追加和维护，而不是不断重复新建
-- AI 可以参与整理，但最终内容必须清楚、可读、可继续维护
-- 系统要能逐步成长，而不是一次性堆满复杂功能
+MIT

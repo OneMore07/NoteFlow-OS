@@ -1,200 +1,181 @@
-# NoteFlow OS
+# NoteFlowOS
 
-An AI-powered knowledge system for Obsidian that helps you organize source material, move projects forward, and turn outcomes into reusable knowledge.
-
-It is not just a template repository and not just a bundle of tools. It is a working environment designed to stay readable, maintainable, and useful over time.
+> An AI-powered knowledge management system built on Obsidian.
+> One-directional knowledge flow. Weekly review rhythm. AI handles the routing — you handle the thinking.
 
 [中文说明](./README_CN.md)
 
-## 1 What Problem This Solves
+---
 
-Most people do not fail because they lack a knowledge system. They fail because the system becomes harder to use as it grows.
+## How knowledge flows
 
-The real problems usually look like this:
-
-- source material, project work, quick notes, and reusable knowledge end up in different places
-- AI can help with the work, but the results often stay trapped in chats and are hard to reuse later
-- once the system gets bigger, it starts depending on personal memory instead of clear structure
-
-NoteFlow OS is built to fix that, not by adding more complexity, but by putting the full cycle back into one system:
-
-- capture incoming material
-- turn useful inputs into active project work
-- distill stable conclusions into reusable knowledge
-
-The goal is that when you open the repository, you should immediately understand:
-
-- what you are actively moving forward
-- where new inputs should go
-- what is already worth keeping long term
-
-## 2 What Is In This Repo
-
-```text
-.
-├── 00_Inbox
-├── 10_Journal
-│   ├── 00_YEAR
-│   └── 01_WEEK
-├── 20_Projects
-├── 30_Wiki
-│   ├── Articles
-│   └── Concepts
-├── 40_Sources
-│   └── Feeds
-├── 99_System
-│   ├── skills
-│   └── 模板
-└── skills
+```
+ ┌─────────────┐
+ │  00_Inbox   │  ← capture anything here (clippings, ideas, notes)
+ └──────┬──────┘
+        │  /compile
+        ▼
+ ┌─────────────────────────────────────┐
+ │          40_Sources                 │  ← raw material, append-only
+ │   Feeds/  │  <topic>/  │  research/ │
+ └──────┬────┴────────────┴────────────┘
+        │  /compile
+        ▼
+ ┌──────────────┐     ┌──────────────┐
+ │ 20_Projects  │     │   30_Wiki    │  ← distilled knowledge
+ │  analyses    │     │  Articles/   │
+ │  PRDs        │     │  Concepts/   │
+ └──────────────┘     └──────────────┘
 ```
 
-Each folder has a clear role:
+**Capture → Compile → Distill → Review.** The AI routes, links, and maintains indexes. You focus on thinking.
 
-- `00_Inbox`: capture first, decide later, including web clips and loose inputs
-- `10_Journal`: move the system forward through weekly planning, updates, archives, and yearly indexes
-- `20_Projects`: active work tied to concrete goals
-- `30_Wiki`: reusable knowledge that has already been distilled
-- `40_Sources`: external source material and organized external information inputs
-- `99_System`: rules, templates, docs, and the skill catalog
-- `skills`: the public skill set used by this system
+---
 
-The system rules are defined in `99_System/NoteFlow-OS-Schema.md`.
+## Directory structure
 
-## 3 How Knowledge Flows
-
-### 3.1 Flow Structure
-
-```text
-Intake Path
-00_Inbox
-  -> 40_Sources
-  -> 20_Projects
-  -> 30_Wiki
-
-Direct Source Path
-40_Sources
-  -> 20_Projects
-  -> 30_Wiki
-
-Time Layer
-10_Journal
-  -> weekly file, weekly archive, yearly index
+```
+00_Inbox/           Capture zone (clippings, quick notes, ideas)
+10_Journal/
+  ├── 00_YEAR/      Yearly reviews
+  └── 01_WEEK/      Weekly todo + weekly report (always paired)
+20_Projects/        Active deliverables (analyses, PRDs, reports)
+30_Wiki/
+  ├── Articles/     Deep-dive topics (AI-compiled from sources)
+  └── Concepts/     Atomic concept definitions
+40_Sources/
+  └── Feeds/        Raw feeds and newsletters (append-only)
+99_System/
+  ├── 模板/         Note templates
+  └── skills/       Skill catalog and system docs
+skills/             Skill definitions
 ```
 
-- `00_Inbox`: the intake layer for web clips, quick notes, and anything that has not been sorted yet. The official Obsidian Web Clipper fits naturally here
-- `40_Sources`: the source layer for external material, news summaries, and other research inputs
-- `20_Projects`: the work layer for analysis, decisions, and deliverables tied to active goals
-- `30_Wiki`: the knowledge layer for stable conclusions that can be reused later
-- `10_Journal`: the time layer that keeps the other layers moving week by week
+---
 
-### 3.2 The Design Logic Of `10_Journal`
+## Skills
 
-`10_Journal` is not just a planning folder. It is the weekly operating layer of the system.
+Each skill has a `SKILL.md` in `skills/<name>/`. Invoke by name in your AI assistant.
 
-`hello-day` is a daily entry point. You can use it every day to move work forward.
+| Skill | When | What it does |
+|---|---|---|
+| `/hello-day` | Morning | Create weekly-todo, carry over tasks, check stale inbox |
+| `/compile` | Anytime | Route `processed` inbox notes → Sources / Projects / Wiki |
+| `/distill` | After conversation | Extract durable notes (insight / article / concept) from chat |
+| `/reindex` | Weekly | Rebuild index files for Projects, Wiki, Sources |
+| `/lint` | Weekly | Health check: missing frontmatter, dead links, orphan notes |
+| `/ai-curation` | Daily/Weekly | Gather AI news + product updates → structured digest in Sources |
+| `/research` | On demand | Multi-round deep research → structured note in Sources or Wiki |
+| `/import` | On demand | Convert PDF/Word/HTML → Markdown in Sources |
+| `/obsidian-markdown` | On demand | Handle Obsidian-specific Markdown syntax |
+| `/obsidian-bases` | On demand | Handle `.base` database files |
+| `/json-canvas` | On demand | Handle `.canvas` visual layout files |
 
-It writes into the current weekly file not because it is only a weekly tool, but because the weekly file is the best place to keep a continuous line of work together.
+---
 
-When you use `hello-day` during the day, it typically helps you:
+## Templates
 
-- carry over unfinished work from the previous week
-- scan active projects
-- update priorities and progress for the current week
-- clean up related content across `00_Inbox`, `40_Sources`, and `30_Wiki`
-- archive finished weeks and keep the yearly index updated
+Located in `99_System/模板/`:
 
-The system uses weeks rather than days because most real work continues across multiple days. A weekly file is a better place to carry work forward, track progress, and keep the whole system aligned, while daily notes can still exist inside that weekly rhythm.
+| Template | Type | Use for |
+|---|---|---|
+| `Inbox_Template.md` | inbox | Quick captures |
+| `Project_Template.md` | project | New deliverable |
+| `Insight_Template.md` | insight | Key finding |
+| `Wiki_Template.md` | concept | Atomic concept |
+| `Content_Template.md` | article | Deep-dive topic |
+| `Weekly_Todo.md` | weekly-todo | Week planning |
+| `Weekly_Report.md` | weekly-report | Week summary |
+| `Yearly_Report.md` | yearly-report | Annual review |
 
-In this model:
+---
 
-- the current week stays in the root of `10_Journal/`
-- completed weeks move into `10_Journal/01_WEEK/`
-- yearly indexes live in `10_Journal/00_YEAR/`
+## Inbox status flow
 
-## 4 Installation / Setup
+```
+unprocessed  ──(you mark)──▶  processed  ──(/compile)──▶  migrated
+     │                                                          │
+  AI skips                                             original kept,
+                                                       status updated
+```
 
-### 4.1 Use It As A New Obsidian Vault
+The AI only processes notes with `status: processed`. It never deletes inbox files — it updates the status to `migrated` and writes content to the destination.
+
+---
+
+## Frontmatter rules
+
+Every note requires `type` + `created`. No blank line after `---`.
+
+```yaml
+---
+type: concept
+created: 2025-05-28
+tags: []
+---
+```
+
+Full type enum and field rules: `99_System/NoteFlow-OS-Schema.md`
+
+---
+
+## AI agent compatibility
+
+`AGENTS.md` in the repo root is read by all major AI assistants:
+
+| Tool | How |
+|---|---|
+| **Claude Code** | Auto-loaded on session start |
+| **GitHub Copilot** | Auto-loaded as workspace context |
+| **OpenAI Codex** | Native AGENTS.md support |
+| **Cursor** | Auto-loaded as project rules |
+| **通义千问 / Tongyi** | Paste `AGENTS.md` content into system prompt |
+| **Kimi** | Paste `AGENTS.md` content into system prompt |
+| **MiniMax** | Paste `AGENTS.md` content into system prompt |
+
+---
+
+## Getting started
 
 ```bash
-git clone git@github.com:OneMore07/NoteFlow-OS.git NoteFlow-OS
+# 1. Clone into your Obsidian vault folder
+git clone https://github.com/OneMore07/NoteFlowOS.git
+
+# 2. Open the folder as an Obsidian vault
+
+# 3. Set 99_System/模板/ as your templates folder in Obsidian settings
+
+# 4. Start with /hello-day in your AI assistant
 ```
 
-Then open the directory directly in Obsidian.
+---
 
-### 4.2 Copy The Skeleton Into An Existing Vault
+## Design philosophy
 
-Copy these directories into your current workspace:
+NoteFlowOS is built on three ideas borrowed from proven knowledge systems:
 
-- `00_Inbox`
-- `10_Journal`
-- `20_Projects`
-- `30_Wiki`
-- `40_Sources`
-- `99_System`
-- `skills`
+**1. Unidirectional flow (from Zettelkasten)**
+Knowledge should move in one direction: raw input → processed source → refined output. Mixing these layers creates chaos. NoteFlowOS enforces the separation structurally.
 
-This is usually the fastest way to adopt the system if you already have a working vault.
+**2. Project + resource separation (from PARA)**
+Active work lives in Projects. Reference material lives in Sources. The Wiki is your permanent knowledge base — built by AI from sources over time, not curated manually.
 
-## 5 First Use
+**3. Capture without friction (from Building a Second Brain)**
+The Inbox is deliberately opinionated: capture anything, process later. The weekly review rhythm (hello-day + weekly report) forces regular processing without making it feel like a chore.
 
-If this is your first time using the system, read the rules first and then start using it.
+The AI layer adds a fourth idea: **routing as a habit**. Instead of deciding where things go at capture time, you mark notes as `processed` and let `/compile` route them according to schema rules. This decouples capturing from organizing.
 
-Recommended order:
+---
 
-1. open `99_System/NoteFlow-OS-Schema.md`
-2. understand the folder roles, knowledge flow, and weekly journal rules
-3. open `10_Journal/`
-4. use `hello-day` to create or update the current weekly file
-5. add one real input into `00_Inbox/`
-6. use `compile` or `distill` to process the first item
+## Acknowledgements
 
-If you use web clipping, the best first input is a real webpage clipped with the official Obsidian Web Clipper into `00_Inbox/`.
+- **Tiago Forte** — [PARA Method](https://fortelabs.com/blog/para/) and [Building a Second Brain](https://buildingasecondbrain.com/)
+- **Niklas Luhmann** — Zettelkasten, the original linked note system
+- **Obsidian** — The vault interface that makes this possible
+- **Microsoft markitdown** — Powers the `/import` skill's PDF/Word conversion
 
-`hello-day` is the daily entry point into the system. You can use it every day to move work forward. Those daily updates are written into the current weekly file, so one week of continuous work stays in one place and remains easy to maintain.
+---
 
-The simplest way to understand `hello-day` is: "start today's work."
+## License
 
-- when to use it: once each day when you open the system
-- what it does: show what to move forward, write in the latest changes, and clean up the system as needed
-- why it writes to the weekly file: because one week of continuous work is easier to maintain and review in one place
-
-## 6 Core Skills
-
-This system currently keeps 9 core skills, each tied to a clear problem:
-
-- `hello-day`: use it each day to move work forward, scan projects, refresh summaries, and write those changes into the current weekly file and yearly index
-- `compile`: turn source material and processed inputs into project notes and reusable knowledge
-- `distill`: turn valuable outcomes from a conversation or analysis into durable notes
-- `reindex`: rebuild index pages after structural changes
-- `lint`: inspect the system for broken links, missing metadata, and stale content
-- `ai-curation`: organize external AI information sources into a usable feed
-- `obsidian-markdown`: handle Obsidian Markdown files
-- `obsidian-bases`: handle `.base` files
-- `json-canvas`: handle `.canvas` files
-
-The full skills list is in `99_System/skills/Skills清单.md`.
-
-## 7 Office Files To Markdown
-
-This system does not keep a separate import skill.
-For Office and PDF files, convert them to Markdown first and then place the results into the system.
-
-```bash
-markitdown "file.pptx" -o "file.md"
-markitdown "file.xlsx" -o "file.md"
-markitdown "file.docx" -o "file.md"
-markitdown "file.pdf" -o "file.md"
-```
-
-After conversion:
-
-- put the material into `40_Sources`
-- use `compile` to move the valuable parts into `20_Projects` or `30_Wiki`
-
-## 8 Design Principles
-
-- keep the folder model small and clear
-- keep similar content in the same layer
-- prefer updating and extending notes instead of duplicating them
-- let AI help with the work, but keep the final system readable and maintainable
-- grow the system in public, one layer at a time
+MIT

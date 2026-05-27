@@ -1,17 +1,24 @@
 ---
 type: insight
-created: 2026-04-18
+created: {{date:YYYY-MM-DD}}
 area: work
-project: "[[项目名称]]"
-tags: [insight]
-source: distill
+project: "[[关联项目]]"
+tags: []
 ---
-# 洞察标题
+# [洞察标题]
 
 ## 背景
+[什么场景下产生的这个洞察]
 
 ## 核心发现
+- [发现1]
+- [发现2]
 
 ## 数据支撑
+[关键数据点、实验结果、计算逻辑]
 
-## 建议
+## 结论与建议
+[可执行的结论]
+
+## 相关概念
+- [[相关笔记]]
