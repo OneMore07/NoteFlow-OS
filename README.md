@@ -1,181 +1,192 @@
 # NoteFlowOS
 
-> An AI-powered knowledge management system built on Obsidian.
-> One-directional knowledge flow. Weekly review rhythm. AI handles the routing — you handle the thinking.
+> A knowledge operating system built on Obsidian. You capture and think — AI classifies, connects, and maintains.
 
-[中文说明](./README_CN.md)
+[Quick Start](#quick-start) · [Operating Rhythm](#operating-rhythm) · [Core Loop](#core-loop) · [Design Philosophy](#design-philosophy)
 
 ---
 
-## How knowledge flows
+## Design Motivation
+
+The core tension in personal knowledge management: **the moment you record something is not the moment you should organize it.**
+
+When you encounter valuable content, your attention is on the content itself. If you also have to decide "which folder?" or "what category?" at that moment, most people default to — save it now, sort it later. The result: notes pile up, but retrievable, reusable knowledge does not grow.
+
+NoteFlowOS design principle: **decouple recording from organizing.**
+
+When recording, write directly into the inbox with zero classification decisions. When ready to process, mark the status — AI automatically handles filing and linking. You own the thinking; the system owns the structure.
+
+---
+
+## Core Loop
 
 ```
- ┌─────────────┐
- │  00_Inbox   │  ← capture anything here (clippings, ideas, notes)
- └──────┬──────┘
-        │  /compile
-        ▼
- ┌─────────────────────────────────────┐
- │          40_Sources                 │  ← raw material, append-only
- │   Feeds/  │  <topic>/  │  research/ │
- └──────┬────┴────────────┴────────────┘
-        │  /compile
-        ▼
- ┌──────────────┐     ┌──────────────┐
- │ 20_Projects  │     │   30_Wiki    │  ← distilled knowledge
- │  analyses    │     │  Articles/   │
- │  PRDs        │     │  Concepts/   │
- └──────────────┘     └──────────────┘
+Inbox → Mark "ready to process" → AI auto-files → Periodic review
 ```
 
-**Capture → Compile → Distill → Review.** The AI routes, links, and maintains indexes. You focus on thinking.
+Four steps, continuously cycling. You handle thinking and judgment; AI handles classification and maintenance.
+
+> **What does "mark ready to process" mean?** Open the note's Properties panel at the top, change the `status` field to `processed`. Obsidian's property editor supports dropdown selection — no need to edit raw files.
+
+> **What is "periodic review"?** Run `/lint` once a week. AI reports dead links, missing fields, and orphan notes. You decide what to act on. See "Operating Rhythm" below.
+
+> **How is filing triggered?** Changing `status` to `processed` places the note in a processing queue. Next time you run `/hello-day`, AI will auto-file these notes (it calls `/compile` internally; running `/compile` manually has the same effect).
 
 ---
 
-## Directory structure
+## Knowledge Flow
 
 ```
-00_Inbox/           Capture zone (clippings, quick notes, ideas)
-10_Journal/
-  ├── 00_YEAR/      Yearly reviews
-  └── 01_WEEK/      Weekly todo + weekly report (always paired)
-20_Projects/        Active deliverables (analyses, PRDs, reports)
-30_Wiki/
-  ├── Articles/     Deep-dive topics (AI-compiled from sources)
-  └── Concepts/     Atomic concept definitions
-40_Sources/
-  └── Feeds/        Raw feeds and newsletters (append-only)
-99_System/
-  ├── 模板/         Note templates
-  └── skills/       Skill catalog and system docs
-skills/             Skill definitions
+┌─────────────┐
+│    Inbox    │  ← Everything enters here, no classification needed
+└──────┬──────┘
+       │  Mark status → Awaits next filing command
+       ▼
+┌─────────────────────────────────────┐
+│          Sources                    │  ← Raw material, append-only
+│   Feeds/ │  Research/  │  Imports/  │
+└──────┬───┴────────────┴────────────┘
+       │  AI extracts key information
+       ▼
+┌──────────────┐     ┌──────────────┐
+│   Projects   │     │     Wiki     │  ← Long-term knowledge assets
+│  Analyses    │     │   Articles   │
+│  PRDs        │     │   Concepts   │
+└──────────────┘     └──────────────┘
 ```
 
----
-
-## Skills
-
-Each skill has a `SKILL.md` in `skills/<name>/`. Invoke by name in your AI assistant.
-
-| Skill | When | What it does |
-|---|---|---|
-| `/hello-day` | Morning | Create weekly-todo, carry over tasks, check stale inbox |
-| `/compile` | Anytime | Route `processed` inbox notes → Sources / Projects / Wiki |
-| `/distill` | After conversation | Extract durable notes (insight / article / concept) from chat |
-| `/reindex` | Weekly | Rebuild index files for Projects, Wiki, Sources |
-| `/lint` | Weekly | Health check: missing frontmatter, dead links, orphan notes |
-| `/ai-curation` | Daily/Weekly | Gather AI news + product updates → structured digest in Sources |
-| `/research` | On demand | Multi-round deep research → structured note in Sources or Wiki |
-| `/import` | On demand | Convert PDF/Word/HTML → Markdown in Sources |
-| `/obsidian-markdown` | On demand | Handle Obsidian-specific Markdown syntax |
-| `/obsidian-bases` | On demand | Handle `.base` database files |
-| `/json-canvas` | On demand | Handle `.canvas` visual layout files |
+**Unidirectional flow, progressive refinement.** Raw material is never modified; knowledge accumulates through movement.
 
 ---
 
-## Templates
+## System Responsibilities
 
-Located in `99_System/模板/`:
-
-| Template | Type | Use for |
-|---|---|---|
-| `Inbox_Template.md` | inbox | Quick captures |
-| `Project_Template.md` | project | New deliverable |
-| `Insight_Template.md` | insight | Key finding |
-| `Wiki_Template.md` | concept | Atomic concept |
-| `Content_Template.md` | article | Deep-dive topic |
-| `Weekly_Todo.md` | weekly-todo | Week planning |
-| `Weekly_Report.md` | weekly-report | Week summary |
-| `Yearly_Report.md` | yearly-report | Annual review |
-
----
-
-## Inbox status flow
-
-```
-unprocessed  ──(you mark)──▶  processed  ──(/compile)──▶  migrated
-     │                                                          │
-  AI skips                                             original kept,
-                                                       status updated
-```
-
-The AI only processes notes with `status: processed`. It never deletes inbox files — it updates the status to `migrated` and writes content to the destination.
-
----
-
-## Frontmatter rules
-
-Every note requires `type` + `created`. No blank line after `---`.
-
-```yaml
----
-type: concept
-created: 2025-05-28
-tags: []
----
-```
-
-Full type enum and field rules: `99_System/NoteFlow-OS-Schema.md`
-
----
-
-## AI agent compatibility
-
-`AGENTS.md` in the repo root is read by all major AI assistants:
-
-| Tool | How |
+| AI handles | You decide |
 |---|---|
-| **Claude Code** | Auto-loaded on session start |
-| **GitHub Copilot** | Auto-loaded as workspace context |
-| **OpenAI Codex** | Native AGENTS.md support |
-| **Cursor** | Auto-loaded as project rules |
-| **通义千问 / Tongyi** | Paste `AGENTS.md` content into system prompt |
-| **Kimi** | Paste `AGENTS.md` content into system prompt |
-| **MiniMax** | Paste `AGENTS.md` content into system prompt |
+| Determine which directory a note belongs in | What is worth recording |
+| Build links between notes | Which content is ready to process |
+| Maintain indexes and directory structure | What topics to research, what reports to write |
+| Detect dead links and orphan notes | Judgments and decisions during periodic review |
+| Deduplicate (append to existing topics) | — |
 
 ---
 
-## Getting started
+## Quick Start
+
+**Prerequisites:**
+- [Obsidian](https://obsidian.md/) 1.4 or higher (requires the Properties panel)
+- An AI coding assistant that supports AGENTS.md (recommended: [Claude Code](https://docs.anthropic.com/en/docs/claude-code); also works with Cursor, GitHub Copilot, etc.)
 
 ```bash
-# 1. Clone into your Obsidian vault folder
+# 1. Clone the repo into your Obsidian vault directory
 git clone https://github.com/OneMore07/NoteFlowOS.git
 
 # 2. Open the folder as an Obsidian vault
 
-# 3. Set 99_System/模板/ as your templates folder in Obsidian settings
+# 3. In Obsidian: Settings → Core plugins → Enable "Templates" → Template options → Set folder to 99_System/模板/
 
-# 4. Start with /hello-day in your AI assistant
+# 4. Open your AI assistant, type /hello-day
+```
+
+> **How to launch with different tools:**
+> - Claude Code: run `claude` in the repo directory, type `/hello-day`
+> - Cursor / GitHub Copilot: open the Chat panel, type `/hello-day`
+> - Other tools: paste AGENTS.md content into the system prompt, then type `/hello-day`
+
+If everything works, AI will generate this week's todo document in `10_Journal/01_WEEK/`.
+
+If AI doesn't recognize `/hello-day`, verify you launched from the repo root, or manually provide the AGENTS.md content.
+
+---
+
+## AI Tool Compatibility
+
+The `AGENTS.md` file in the project root serves as the AI instruction file, defining all management rules. Major AI coding tools can read it:
+
+| Tool | Integration |
+|---|---|
+| Claude Code | Auto-loaded when launched in repo directory |
+| GitHub Copilot | Auto-loaded |
+| OpenAI Codex | Auto-loaded |
+| Cursor | Auto-loaded |
+| Tongyi / Kimi / MiniMax | Paste AGENTS.md content into system prompt |
+
+No additional Obsidian plugins required. To use `/import` for PDF/Word files, you need Python and a conversion tool: `pip install markitdown`
+
+---
+
+## Operating Rhythm
+
+Enter these commands in your AI assistant's chat:
+
+| When | You do | AI does |
+|---|---|---|
+| Every morning | Type `/hello-day` | Generate weekly todo, carry over incomplete tasks, file marked notes, flag inbox backlog |
+| Anytime | Change note's status to `processed` in Properties | Note enters processing queue; auto-filed on next `/hello-day` or `/compile` |
+| After a conversation | Type `/distill` | Extract insights worth keeping, save to Wiki |
+| End of week | Type `/lint` | Health check: dead links, missing fields, orphan notes |
+
+---
+
+## Skill Reference
+
+Beyond those mentioned in Operating Rhythm:
+
+| Skill | Description |
+|---|---|
+| `/compile` | File queued notes to correct locations (`/hello-day` calls this automatically; can also run manually) |
+| `/reindex` | Rebuild all directory index files |
+| `/ai-curation` | Fetch AI news, generate structured digests |
+| `/research` | Multi-round deep research, output structured reports |
+| `/import` | Import PDF/Word/HTML files |
+
+---
+
+## Directory Structure
+
+```
+00_Inbox/           Inbox (just write, no classification needed)
+10_Journal/         Journal
+  ├── 00_YEAR/      Yearly reviews
+  └── 01_WEEK/      Weekly todo + weekly report
+20_Projects/        Active projects (reports, PRDs, analyses)
+30_Wiki/            Knowledge base (long-term assets)
+  ├── Articles/     Deep-dive topics
+  └── Concepts/     Atomic concept cards
+40_Sources/         Source material (append-only)
+  └── Feeds/        News and newsletters
+99_System/          System config (templates, rules, skill definitions)
 ```
 
 ---
 
-## Design philosophy
+## Design Philosophy
 
-NoteFlowOS is built on three ideas borrowed from proven knowledge systems:
+NoteFlowOS draws from three proven knowledge management methodologies, with an added AI automation layer:
 
-**1. Unidirectional flow (from Zettelkasten)**
-Knowledge should move in one direction: raw input → processed source → refined output. Mixing these layers creates chaos. NoteFlowOS enforces the separation structurally.
+**Three-layer isolation, unidirectional flow**
+Raw input → processed material → refined output. Each layer has a single responsibility, no mixing. (From Zettelkasten / slip-box method.)
 
-**2. Project + resource separation (from PARA)**
-Active work lives in Projects. Reference material lives in Sources. The Wiki is your permanent knowledge base — built by AI from sources over time, not curated manually.
+**Project and resource separation**
+Active projects in Projects, reference material in Sources, distilled knowledge in Wiki. Each serves its purpose without contamination. (From Tiago Forte's PARA method.)
 
-**3. Capture without friction (from Building a Second Brain)**
-The Inbox is deliberately opinionated: capture anything, process later. The weekly review rhythm (hello-day + weekly report) forces regular processing without making it feel like a chore.
+**Record first, organize later**
+The inbox is deliberately broad: anything can enter. Organization is handled by the system's periodic rhythm, not personal willpower. (From Building a Second Brain's core principle.)
 
-The AI layer adds a fourth idea: **routing as a habit**. Instead of deciding where things go at capture time, you mark notes as `processed` and let `/compile` route them according to schema rules. This decouples capturing from organizing.
+**Auto-sorting, zero decision cost**
+No classification decisions at recording time. Once marked "ready to process," AI files according to Schema rules. Recording and organizing are fully decoupled — this is the core capability the AI layer brings.
 
 ---
 
 ## Acknowledgements
 
-- **Tiago Forte** — [PARA Method](https://fortelabs.com/blog/para/) and [Building a Second Brain](https://buildingasecondbrain.com/)
+- **Tiago Forte** — PARA Method and Building a Second Brain
 - **Niklas Luhmann** — Zettelkasten, the original linked note system
-- **Obsidian** — The vault interface that makes this possible
-- **Microsoft markitdown** — Powers the `/import` skill's PDF/Word conversion
+- **Obsidian** — The tool that makes this possible
+- **Microsoft markitdown** — PDF/Word conversion capability
 
 ---
 
 ## License
 
-MIT
+[MIT](LICENSE)

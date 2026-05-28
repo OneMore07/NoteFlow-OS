@@ -1,181 +1,192 @@
 # NoteFlowOS
 
-> 基于 Obsidian 的 AI 驱动知识管理系统。
-> 单向知识流动 + 周复盘节奏 + AI 路由，让你专注于思考本身。
+> 基于 Obsidian 的知识操作系统。你负责记录和思考，AI 负责分类、关联和维护。
 
-[English README](./README.md)
+[快速开始](#快速开始) · [运行节奏](#运行节奏) · [核心循环](#核心循环) · [设计理念](#设计理念)
 
 ---
 
-## 知识如何流动
+## 设计动机
+
+个人知识管理的核心矛盾：**记录的时刻和整理的时刻不是同一个时刻。**
+
+读到有价值的内容时，你的注意力在内容本身。如果此时还要决定"放哪个文件夹""归哪个分类"，大多数人的选择是——先收藏，以后再说。结果是笔记越积越多，但可检索、可复用的知识并没有增长。
+
+NoteFlowOS 的设计原则：**将记录与整理彻底分离。**
+
+记录时，直接写入收件箱，不做任何分类决策。准备好处理时，标记一下状态，AI 按规则自动完成归档和关联。你负责思考和判断，系统负责结构和维护。
+
+---
+
+## 核心循环
 
 ```
- ┌─────────────┐
- │  00_Inbox   │  ← 所有内容的入口（剪藏、想法、速记）
- └──────┬──────┘
-        │  /compile
-        ▼
- ┌─────────────────────────────────────┐
- │          40_Sources                 │  ← 原始素材，只增不改
- │   Feeds/  │  <主题>/  │  research/  │
- └──────┬────┴───────────┴─────────────┘
-        │  /compile
-        ▼
- ┌──────────────┐     ┌──────────────┐
- │ 20_Projects  │     │   30_Wiki    │  ← 提炼后的知识
- │  分析报告    │     │  Articles/   │
- │  PRD 文档    │     │  Concepts/   │
- └──────────────┘     └──────────────┘
+收件 → 标记"可处理" → AI 自动归档 → 周期回顾
 ```
 
-**捕获 → 编译 → 提炼 → 复盘。** AI 负责路由、链接、索引维护，你专注于思考本身。
+四步循环，持续运转。你负责思考和判断，AI 负责分类和维护。
+
+> **"标记可处理"是什么意思？** 打开笔记顶部的属性面板（Properties），将 `status` 字段改为 `processed`。Obsidian 的属性编辑器支持下拉选择，无需手动编辑源文件。
+
+> **"周期回顾"是什么？** 每周末运行一次 `/lint`，AI 会报告死链、缺字段等问题，你决定是否处理。详见下方"运行节奏"。
+
+> **归档如何触发？** 将 `status` 改为 `processed` 相当于"放入待处理队列"。下次运行 `/hello-day` 时，AI 会自动归档这些笔记（内部调用 `/compile`，手动执行 `/compile` 效果相同）。
+
+---
+
+## 知识流向
+
+```
+┌─────────────┐
+│   收件箱     │  ← 所有内容先进入这里，不做分类
+└──────┬──────┘
+       │  标记状态 → 等待下次归档指令
+       ▼
+┌─────────────────────────────────────┐
+│          素材库                      │  ← 原始资料，只增不改
+│   资讯/  │  主题研究/  │  文件导入/  │
+└──────┬───┴────────────┴─────────────┘
+       │  AI 提取关键信息
+       ▼
+┌──────────────┐     ┌──────────────┐
+│   项目区     │     │   知识库      │  ← 长期知识资产
+│  分析报告    │     │  深度文章     │
+│  PRD 文档    │     │  概念卡片     │
+└──────────────┘     └──────────────┘
+```
+
+**单向流动，层层递进。** 原始素材永远不改，知识在流动中持续沉淀。
+
+---
+
+## 系统分工
+
+| AI 自动处理 | 你来决定 |
+|---|---|
+| 判断笔记该放哪个目录 | 什么值得记下来 |
+| 建立笔记之间的关联 | 哪些内容准备好可以处理了 |
+| 维护索引和目录结构 | 研究什么主题、写什么报告 |
+| 检测死链、孤立笔记 | 周期回顾时的判断和决策 |
+| 去重（已有同主题则追加） | — |
+
+---
+
+## 快速开始
+
+**前置条件：**
+- [Obsidian](https://obsidian.md/) 1.4 或更高版本（需要 Properties 面板功能）
+- 一个支持 AGENTS.md 的 AI 编码助手（推荐 [Claude Code](https://docs.anthropic.com/en/docs/claude-code)，也支持 Cursor、GitHub Copilot 等）
+
+```bash
+# 1. 克隆仓库到你的 Obsidian vault 目录
+git clone https://github.com/OneMore07/NoteFlowOS.git
+
+# 2. 用 Obsidian 打开这个文件夹
+
+# 3. 在 Obsidian 中：设置 → 核心插件 → 启用"模板"插件 → 模板选项 → 模板文件夹路径填 99_System/模板/
+
+# 4. 打开你的 AI 助手，输入 /hello-day
+```
+
+> **不同工具的启动方式：**
+> - Claude Code：在仓库目录下运行 `claude`，直接输入 `/hello-day`
+> - Cursor / GitHub Copilot：打开 Chat 面板，输入 `/hello-day`
+> - 其他工具：将 AGENTS.md 内容粘贴到系统提示词，然后输入 `/hello-day`
+
+如果一切正常，AI 会为你生成本周的待办文档，出现在 `10_Journal/01_WEEK/` 目录下。
+
+如果 AI 回复说不认识 `/hello-day`，检查是否在仓库根目录启动，或手动将 AGENTS.md 内容提供给它。
+
+---
+
+## AI 工具适配
+
+项目根目录的 `AGENTS.md` 是系统的 AI 指令文件，定义了所有管理规则。主流 AI 编码工具均可读取：
+
+| 工具 | 接入方式 |
+|---|---|
+| Claude Code | 在仓库目录下启动，自动读取 |
+| GitHub Copilot | 自动读取 |
+| OpenAI Codex | 自动读取 |
+| Cursor | 自动读取 |
+| 通义千问 / Kimi / MiniMax | 将 AGENTS.md 内容粘贴到系统提示词中 |
+
+不需要额外安装 Obsidian 插件。如果需要使用 `/import` 导入 PDF/Word，需要 Python 环境和转换工具：`pip install markitdown`
+
+---
+
+## 运行节奏
+
+以下指令在 AI 助手的对话框中输入：
+
+| 时机 | 你做什么 | AI 做什么 |
+|---|---|---|
+| 每天早上 | 输入 `/hello-day` | 生成本周待办，搬运未完成任务，归档已标记笔记，提醒收件箱积压 |
+| 随时 | 在笔记属性里将 status 改为 processed | 笔记进入待处理队列，下次 `/hello-day` 或 `/compile` 时自动归档 |
+| 对话结束后 | 输入 `/distill` | 从对话中提取值得保留的洞察，存入知识库 |
+| 每周末 | 输入 `/lint` | 健康检查：死链、缺字段、孤立笔记 |
+
+---
+
+## 技能清单
+
+除了上面运行节奏中提到的，还有：
+
+| 技能 | 说明 |
+|---|---|
+| `/compile` | 将待处理队列中的笔记归档到正确位置（`/hello-day` 会自动调用，也可手动执行） |
+| `/reindex` | 重建所有目录的索引文件 |
+| `/ai-curation` | 抓取 AI 资讯，生成结构化摘要 |
+| `/research` | 多轮深度研究，输出结构化报告 |
+| `/import` | 导入 PDF/Word/HTML 文件 |
 
 ---
 
 ## 目录结构
 
 ```
-00_Inbox/           捕获区（剪藏、速记、Idea）
-10_Journal/
+00_Inbox/           收件箱（输入即可，无需分类）
+10_Journal/         日志区
   ├── 00_YEAR/      年度回顾
-  └── 01_WEEK/      周计划 + 周报（成对出现）
-20_Projects/        进行中的交付物（分析报告、PRD、汇报）
-30_Wiki/
-  ├── Articles/     深度专题（AI 从 Sources 编译而来）
+  └── 01_WEEK/      周计划 + 周报
+20_Projects/        项目区（报告、PRD、分析）
+30_Wiki/            知识库（长期知识资产）
+  ├── Articles/     深度专题
   └── Concepts/     原子概念卡片
-40_Sources/
-  └── Feeds/        原始资讯 / Newsletter（只增不改）
-99_System/
-  ├── 模板/          笔记模板
-  └── skills/        Skill 清单与系统说明
-skills/              Skill 定义文件
-```
-
----
-
-## Skills
-
-每个 Skill 对应 `skills/<name>/SKILL.md`，在 AI 助手中直接输入名称调用。
-
-| Skill | 使用时机 | 功能 |
-|---|---|---|
-| `/hello-day` | 每天早上 | 新建周计划、延续未完成任务、检查 Inbox 积压 |
-| `/compile` | 随时 | 将 `processed` 状态的 inbox 路由到 Sources / Projects / Wiki |
-| `/distill` | 对话结束后 | 从对话中提取持久笔记（洞察 / 文章 / 概念） |
-| `/reindex` | 每周 | 重建 Projects、Wiki、Sources 的索引文件 |
-| `/lint` | 每周 | 健康检查：缺失 frontmatter、死链、孤立笔记 |
-| `/ai-curation` | 每天 / 每周 | 抓取 AI 资讯 + 产品动态 → Sources 结构化摘要 |
-| `/research` | 按需 | 多轮深度研究 → 结构化研究笔记 |
-| `/import` | 按需 | PDF/Word/HTML 转 Markdown 导入 Sources |
-| `/obsidian-markdown` | 按需 | 处理 Obsidian 特有 Markdown 语法 |
-| `/obsidian-bases` | 按需 | 处理 `.base` 数据库文件 |
-| `/json-canvas` | 按需 | 处理 `.canvas` 可视化布局文件 |
-
----
-
-## 模板
-
-位于 `99_System/模板/`：
-
-| 模板文件 | 类型 | 用途 |
-|---|---|---|
-| `Inbox_Template.md` | inbox | 快速捕获 |
-| `Project_Template.md` | project | 新项目 |
-| `Insight_Template.md` | insight | 关键洞察 |
-| `Wiki_Template.md` | concept | 原子概念 |
-| `Content_Template.md` | article | 深度专题 |
-| `Weekly_Todo.md` | weekly-todo | 周计划 |
-| `Weekly_Report.md` | weekly-report | 周总结 |
-| `Yearly_Report.md` | yearly-report | 年度回顾 |
-
----
-
-## Inbox 状态流转
-
-```
-unprocessed  ──（你来标记）──▶  processed  ──（/compile）──▶  migrated
-     │                                                              │
-  AI 跳过                                                   原文件保留，
-                                                            status 更新
-```
-
-AI 只处理 `status: processed` 的笔记。处理完成后将 status 改为 `migrated`，**不删除**原文件。
-
----
-
-## Frontmatter 规范
-
-每个笔记必须包含 `type` 和 `created`，`---` 后不留空行。
-
-```yaml
----
-type: concept
-created: 2025-05-28
-tags: []
----
-```
-
-完整类型枚举和字段规则见 `99_System/NoteFlow-OS-Schema.md`。
-
----
-
-## AI 工具兼容性
-
-仓库根目录的 `AGENTS.md` 可被各大 AI 工具读取：
-
-| 工具 | 读取方式 |
-|---|---|
-| **Claude Code** | 会话启动时自动读取 |
-| **GitHub Copilot** | 作为工作区上下文自动读取 |
-| **OpenAI Codex** | 原生支持 AGENTS.md |
-| **Cursor** | 作为项目规则自动读取 |
-| **通义千问** | 将 AGENTS.md 内容粘贴至系统提示词 |
-| **Kimi** | 将 AGENTS.md 内容粘贴至系统提示词 |
-| **MiniMax** | 将 AGENTS.md 内容粘贴至系统提示词 |
-
----
-
-## 快速开始
-
-```bash
-# 1. 克隆到你的 Obsidian vault 目录
-git clone https://github.com/OneMore07/NoteFlowOS.git
-
-# 2. 用 Obsidian 打开该文件夹作为 Vault
-
-# 3. 在 Obsidian 设置中将 99_System/模板/ 设为模板文件夹
-
-# 4. 在 AI 助手中输入 /hello-day 开始第一天
+40_Sources/         素材库（只增不改）
+  └── Feeds/        资讯和 Newsletter
+99_System/          系统配置（模板、规则、技能定义）
 ```
 
 ---
 
 ## 设计理念
 
-NoteFlowOS 借鉴了三套经过验证的知识管理方法：
+NoteFlowOS 的设计借鉴了三套成熟的知识管理方法论，并在此基础上增加了 AI 自动化层：
 
-**1. 单向流动（来自 Zettelkasten）**
-知识应该单向流动：原始输入 → 处理后的素材 → 精炼输出。混合这几层会造成混乱。NoteFlowOS 通过目录结构强制隔离。
+**三层隔离，单向流动**
+原始输入 → 加工素材 → 精炼输出。每一层职责单一，互不混杂。（源自卡片笔记法 / Zettelkasten。）
 
-**2. 项目与资源分离（来自 PARA 方法）**
-进行中的工作放 Projects，参考资料放 Sources，Wiki 是你的永久知识库——由 AI 从 Sources 持续编译，而非手动整理。
+**项目与资源分离**
+进行中的项目放 Projects，参考资料放 Sources，沉淀后的知识放 Wiki。各司其职，互不污染。（借鉴 Tiago Forte 的 PARA 方法。）
 
-**3. 无摩擦捕获（来自 Building a Second Brain）**
-Inbox 故意设计得很宽泛：先捕获，后处理。周复盘节奏（hello-day + 周报）强制定期整理，但不会让人感到负担。
+**先记录，后整理**
+收件箱设计得足够宽泛：任何内容都可以进入。整理交给系统的周期节奏，不依赖个人意志力。（来自 Building a Second Brain 的核心原则。）
 
-AI 层增加了第四个理念：**路由即习惯**。捕获时不需要决定东西放哪里，只需将笔记标记为 `processed`，让 `/compile` 按 Schema 规则自动路由。捕获与整理彻底解耦。
+**自动分拣，零决策成本**
+记录时不做任何分类决策。标记为"可处理"后，AI 按 Schema 规则自动归位。记录与整理彻底解耦——这是 AI 层带来的核心能力。
 
 ---
 
 ## 致谢
 
-- **Tiago Forte** — [PARA 方法](https://fortelabs.com/blog/para/) 与 [Building a Second Brain](https://buildingasecondbrain.com/)
-- **Niklas Luhmann** — Zettelkasten，最早的卡片链接笔记系统
-- **Obsidian** — 让这一切成为可能的 Vault 工具
-- **Microsoft markitdown** — 为 `/import` Skill 提供 PDF/Word 转换能力
+- **Tiago Forte** — PARA 方法 与 Building a Second Brain
+- **Niklas Luhmann** — Zettelkasten 卡片笔记法
+- **Obsidian** — 让这一切成为可能的工具
+- **Microsoft markitdown** — PDF/Word 转换能力
 
 ---
 
 ## License
 
-MIT
+[MIT](LICENSE)
